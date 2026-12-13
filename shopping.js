@@ -1,17 +1,68 @@
 'use strict';
 
 const NourishShopping = (() => {
+  const USDA_LOCATOR='https://www.fna.usda.gov/snap/retailer-locator';
+  const USDA_API='https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0/query';
+  const storeZip='30004';
+  const appLinks={
+    kroger:['https://www.kroger.com/i/ways-to-shop/store-mode_02-25','Kroger Store Mode'],
+    publix:['https://www.publix.com/publix-app/faqs/shopping-list','Publix shopping list aisles'],
+    walmart:['https://www.walmart.com/cp/find-an-item-store-maps/6422847','Walmart app aisle & store maps']
+  };
+  // Template: USDA Food and Nutrition Service SNAP Retailer Locator, queried Dec 13, 2026.
+  // Chain location pages cross-checked. The USDA's Publix 556 has a mismatched ZIP;
+  // its official page is 30009, so it is not part of the 30004 catalog.
   const stores = [
-    { id:'kroger-windward', zip:'30004', name:'Kroger · Windward Commons', address:'12870 Highway 9 N, Alpharetta, GA 30004',
-      site:'https://www.kroger.com/stores/grocery/ga/alpharetta/windward-commons/011/00495',
-      aisles:'https://www.kroger.com/i/ways-to-shop/store-mode_02-25', aisleLabel:'Kroger Store Mode' },
-    { id:'kroger-crabapple', zip:'30004', name:'Kroger · Crabapple', address:'12460 Crabapple Rd, Alpharetta, GA 30004',
-      site:'https://www.kroger.com/stores/grocery/ga/alpharetta/crabapple/011/00415',
-      aisles:'https://www.kroger.com/i/ways-to-shop/store-mode_02-25', aisleLabel:'Kroger Store Mode' },
-    { id:'publix-bethany', zip:'30004', name:'Publix · Bethany Village', address:'13800 Highway 9 N Ste E, Alpharetta, GA 30004',
-      site:'https://www.publix.com/locations/762-bethany-village',
-      aisles:'https://www.publix.com/publix-app/faqs/shopping-list', aisleLabel:'Publix shopping list aisles' },
-  ];
+    ['kroger-windward','Kroger · Windward Commons','12870 Highway 9 N','kroger','https://www.kroger.com/stores/grocery/ga/alpharetta/windward-commons/011/00495'],
+    ['kroger-crabapple','Kroger · Crabapple','12460 Crabapple Rd','kroger','https://www.kroger.com/stores/grocery/ga/alpharetta/crabapple/011/00415'],
+    ['kroger-grassland','Kroger · Grassland Crossing','5665 Atlanta Hwy','kroger','https://www.kroger.com/stores/grocery/ga/alpharetta/grassland-crossing/011/00444'],
+    ['publix-bethany','Publix · Bethany Village','13800 Highway 9 N Ste E','publix','https://www.publix.com/locations/762-bethany-village'],
+    ['publix-village','Publix · Village Walk','270 Rucker Rd','publix','https://www.publix.com/locations/1019-village-walk-shopping-center'],
+    ['publix-birmingham','Publix · Birmingham Village','980 Birmingham Rd Ste 100','publix','https://www.publix.com/locations/1060-the-marketplace-at-birmingham-village'],
+    ['publix-midway','Publix · Midway','4900 Atlanta Hwy','publix','https://www.publix.com/locations/616-midway-shopping-center'],
+    ['aldi-milton','ALDI · Milton','12990 Highway 9 N Ste 107','aldi','https://www.aldi.us/store/aldi/pages/locator/l/ga/milton/12990-highway-9n-suite-107/l907','Milton'],
+    ['costco-alpharetta','Costco · Alpharetta','2855 Jordan Ct','costco','https://www.costco.com/w/-/ga/alpharetta-alpharetta/743',null,'Warehouse; membership may be required.'],
+    ['target-milton','Target Grocery · Milton','13055 Highway 9 N','target','https://www.target.com/sl/milton/2431/grocery','Milton'],
+    ['walmart-windward','Walmart Supercenter · Windward','5200 Windward Pkwy','walmart','https://www.walmart.com/store/2941-alpharetta-ga'],
+    ['walmart-atlanta','Walmart Supercenter · Atlanta Hwy','5455 Atlanta Hwy','walmart','https://www.walmart.com/store/4436-alpharetta-ga'],
+    ['el-torito','Supermercado El Torito','5445 Atlanta Hwy Ste B','independent','https://www.eltoritoalpharetta.com/contact.html',null,'Mexican and Latin American groceries.'],
+    ['international-gourmet','International Gourmet Foods','5925 Atlanta Hwy Ste 600','independent',null,null,'Specialty grocery listed by USDA; check assortment before visiting.'],
+    ['san-diego-panaderia','San Diego Panadería','6320 Atlanta Hwy Ste 9','independent',null,null,'Bakery and specialty market; check assortment before visiting.']
+  ].map(([id,name,street,chain,site,city='Alpharetta',note])=>({
+    id,zip:storeZip,name,address:street+', '+(city||'Alpharetta')+', GA '+storeZip,site,note,
+    aisles:appLinks[chain]?.[0], aisleLabel:appLinks[chain]?.[1]
+  }));
+  const fieldList='ObjectId,Store_Name,Store_Street_Address,Additonal_Address,City,State,Zip_Code,Store_Type';
+  function directoryURL(zip) {
+    if (!/^\d{5}$/.test(zip)) throw new Error('Enter a five-digit ZIP code.');
+    const q = new URLSearchParams({
+      where: "Zip_Code='"+zip+"' AND Store_Type IN ('Supermarket','Super Store','Grocery Store')",
+      outFields:fieldList, returnGeometry:'false', orderByFields:'Store_Name ASC',
+      resultRecordCount:'150', f:'json'
+    });
+    return USDA_API+'?'+q.toString();
+  }
+  function directoryRows(data,zip) {
+    if (!Array.isArray(data?.features) || data.error) throw new Error('Store lookup unavailable.');
+    const rows=[], seen=new Set();
+    const trim=(x,max)=>typeof x==='string' ? x.trim().slice(0,max) : '';
+    for(const feature of data.features) {
+      const a=feature?.attributes;
+      if (!a || a.Zip_Code!==zip || !['Supermarket','Super Store','Grocery Store'].includes(a.Store_Type)) continue;
+      const name=trim(a.Store_Name,80), street=trim(a.Store_Street_Address,100), state=trim(a.State,2);
+      if (!name||!street||!/^\d{5}$/.test(zip)||!/^[A-Z]{2}$/.test(state)) continue;
+      const address=[street,trim(a.Additonal_Address,40),trim(a.City,40),state+' '+zip].filter(Boolean).join(', ');
+      const key=(name+' '+address).toLowerCase();
+      if(seen.has(key))continue;
+      seen.add(key);
+      let hash=0;
+      for(const ch of key)hash=(31*hash+ch.charCodeAt(0))>>>0;
+      const chain=/\bkroger\b/i.test(name)?'kroger':/\bpublix\b/i.test(name)?'publix':/\bwalmart\b/i.test(name)?'walmart':'';
+      rows.push({id:'usda-'+hash.toString(36),zip,name,address,directory:true,note:'USDA directory listing. Check the current address and hours before visiting.',
+        aisles:appLinks[chain]?.[0], aisleLabel:appLinks[chain]?.[1]});
+    }
+    return rows;
+  }
   const titleFor = {
     produce:'Produce', pantry:'Pantry aisles', spices:'Spices & seasoning', ask:'Check with store staff',
     deli:'Deli & refrigerated foods', dairy:'Dairy', meat:'Meat & seafood', frozen:'Frozen foods'
@@ -75,6 +126,6 @@ const NourishShopping = (() => {
   }
   const mapsURL = q => 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
   const directionsURL = q => 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
-  return {stores,department,remaining,shoppingName,plan,buildDraft,mapsURL,directionsURL};
+  return {stores,department,remaining,shoppingName,plan,buildDraft,mapsURL,directionsURL,directoryURL,directoryRows,USDA_LOCATOR};
 })();
 if (typeof module !== 'undefined') module.exports = NourishShopping;

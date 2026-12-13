@@ -15,19 +15,27 @@ const shoppingPanel = (() => {
       help:'Choose an available store on Instacart and use the draft to find items. No cart is prefilled.' }
   };
   let hooks, mode, trigger, zip = '30004', store = null, replacement='ask', provider='uber';
+  let activeLookup=null, lookupNote='';
+  const directory=new Map();
+  const optionsForZip=()=>[...S.stores.filter(s=>s.zip===zip),...(directory.get(zip)||[])];
+
   const closeButton = '<button type="button" class="link" data-shop="close" aria-label="Close shopping planner">Close</button>';
   function selectStore() {
-    const places = S.stores.filter(s=>s.zip===zip);
+    const places = optionsForZip();
     const options = places.map(s=>'<option value="'+s.id+'"'+(store?.id===s.id?' selected':'')+'>'+escape(s.name)+'</option>').join('');
-    const other = store?.custom===true;
-    const list = options + (other ? '<option value="custom" selected>'+escape(store.name)+'</option>' : '');
+    const saved = !!store && !places.some(s=>s.id===store.id);
+    const list = options + (saved ? '<option value="saved" selected>'+escape(store.name)+'</option>' : '');
     return '<div class="shop-area"><label for="shop-zip">Shopping ZIP</label>'+
       '<input id="shop-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="'+escape(zip)+'">'+
       '<label for="shop-store">Supermarket</label><select id="shop-store">'+
       '<option value="">Choose a location</option>'+list+'</select></div>'+
-      (!places.length ? '<p class="shop-note">No verified locations are built in for this ZIP. Find a store on Maps, then save it here.</p>' : '')+
-      '<div class="shop-links"><a href="'+S.mapsURL('grocery supermarkets near '+zip)+'" target="_blank" rel="noopener noreferrer">Find stores on Maps ↗</a>'+
-      '<button data-shop="custom" class="link">Use another store</button></div>';
+      (zip!=='30004' ? '<p class="shop-note">Look up grocery stores by ZIP using the public USDA directory. It does not include every retailer or any aisle data.</p>' :
+        '<p class="shop-note">15 listed locations near 30004, checked against <a href="'+S.USDA_LOCATOR+'" target="_blank" rel="noopener noreferrer">USDA’s directory ↗</a> and available store pages.</p>')+
+      '<div class="shop-links">'+(zip!=='30004' ? '<button data-shop="lookup" class="soft"'+(activeLookup?' disabled':'')+'>Look up ZIP</button>' : '')+
+      '<a href="'+S.mapsURL('grocery supermarkets near '+zip)+'" target="_blank" rel="noopener noreferrer">Find stores on Maps ↗</a>'+
+      '<button data-shop="custom" class="link">Use another store</button></div>'+
+      (lookupNote ? '<p class="shop-note" role="status">'+escape(lookupNote)+'</p>' : '');
+
   }
   function storeLinks() {
     if (!store) return '';
@@ -37,7 +45,7 @@ const shoppingPanel = (() => {
       (store.site ? external(store.site,'Official store page') : '')+
       (store.aisles ? external(store.aisles,store.aisleLabel) : '')+
       (store.layout?.floorPlan ? external(store.layout.floorPlan,'Store’s floor plan') : '')+
-      '</div>';
+      '</div>'+(store.note ? '<p class="shop-note">'+escape(store.note)+'</p>' : '');
   }
   function route() {
     const items = hooks.items();
@@ -102,7 +110,7 @@ const shoppingPanel = (() => {
     hooks=callbacks;trigger=button;mode=type;
     const previous=hooks.load(storeKey,null);
     store=S.stores.find(s=>s.id===previous?.id) ||
-      (previous?.custom && typeof previous.name==='string' && /^custom-[a-z0-9]+$/.test(previous.id)?previous:null);
+      ((previous?.custom || previous?.directory) && typeof previous.name==='string' && /^(custom|usda)-[a-z0-9]+$/.test(previous.id)?previous:null);
     zip=store?.zip||hooks.load('shopping:zip','30004');
     if (!/^\d{5}$/.test(zip)) zip='30004';
     render(true);
@@ -115,14 +123,15 @@ const shoppingPanel = (() => {
         field.reportValidity();
         return;
       }
+      activeLookup?.abort();activeLookup=null;lookupNote='';
       zip=field.value;
       hooks.save('shopping:zip',zip);
       if (store?.zip!==zip) saveStore(null);
       render(false);
       dialog.querySelector('#shop-store').focus();
     } else if (field.id==='shop-store') {
-      if (field.value==='custom') return;
-      saveStore(S.stores.find(s=>s.id===field.value)||null);
+      if (field.value==='saved') return;
+      saveStore(optionsForZip().find(s=>s.id===field.value)||null);
       render(false);
       dialog.querySelector('#shop-store').focus();
     } else if (field.id==='shop-provider' || field.id==='shop-replace') {
@@ -151,6 +160,30 @@ const shoppingPanel = (() => {
     if (!target) return;
     const action=target.dataset.shop;
     if (action==='close') {dialog.close();return;}
+    if (action==='lookup') {
+      const requestedZip=zip;
+      const controller=new AbortController();
+      activeLookup=controller;
+      lookupNote='Checking the USDA store directory…';render(false);
+      const timeout=setTimeout(()=>controller.abort(),8000);
+      try {
+        const response=await fetch(S.directoryURL(requestedZip),{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+        if(!response.ok)throw new Error('Directory unreachable');
+        const data=await response.json();
+        const places=S.directoryRows(data,requestedZip);
+        if(activeLookup!==controller)return;
+        directory.set(requestedZip,places);
+        lookupNote=places.length?places.length+' USDA-listed '+(places.length===1?'store':'stores')+' for '+requestedZip+'.'+
+          (data.exceededTransferLimit?' The result is limited; look in Maps for more.':''):
+          'No matching grocery stores in this directory. Try Maps or enter a store manually.';
+      }catch {
+        if(activeLookup===controller)lookupNote='The directory is unavailable. Use Maps or enter a store manually.';
+      }finally {
+        clearTimeout(timeout);
+        if(activeLookup===controller){activeLookup=null;render(false);dialog.querySelector('#shop-store').focus();}
+      }
+      return;
+    }
     if (action==='custom') {
       const form=dialog.querySelector('#shop-custom');
       form.hidden=!form.hidden;
@@ -180,6 +213,6 @@ const shoppingPanel = (() => {
       dialog.querySelector('#shop-store').focus({preventScroll:true});
     }
   });
-  dialog.addEventListener('close',()=>{if(trigger?.isConnected)trigger.focus({preventScroll:true});});
+  dialog.addEventListener('close',()=>{if(!dialog.open){activeLookup?.abort();activeLookup=null;lookupNote='';} if(trigger?.isConnected)trigger.focus({preventScroll:true});});
   return {open, close:()=>{if(dialog.open)dialog.close();}};
 })();

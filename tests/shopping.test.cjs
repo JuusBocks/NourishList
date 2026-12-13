@@ -39,3 +39,18 @@ test('draft preserves quantities and separate recipe groups, with no address req
   assert.doesNotMatch(draft,/3 fillets|2 cups water/);
   assert.match(S.mapsURL('grocery near 30004'),/api=1&query=grocery%20near%2030004/);
 });
+
+test('public directory queries accept only five-digit ZIPs and display grocery rows', () => {
+  assert.throws(()=>S.directoryURL("30004' OR 1=1"));
+  const u=new URL(S.directoryURL('30350'));
+  assert.match(u.searchParams.get('where'), /^Zip_Code='30350' AND Store_Type IN/);
+  const grocery={Zip_Code:'30350', Store_Type:'Supermarket', Store_Name:'Example Market',
+    Store_Street_Address:'13 Example Rd', State:'GA', City:'Atlanta'};
+  const results=S.directoryRows({features:[{attributes:grocery},
+    {attributes:{...grocery,Zip_Code:'30004'}},
+    {attributes:{...grocery,Store_Type:'Convenience Store'}}, {attributes:grocery}]},'30350');
+  assert.equal(results.length,1);
+  assert.match(results[0].id,/^usda-/);
+  assert.match(results[0].address,/13 Example Rd, Atlanta, GA 30350/);
+  assert.equal(S.stores.filter(s=>s.zip==='30004').length,15);
+});

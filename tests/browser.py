@@ -97,6 +97,7 @@ def check(browser, url, width, height):
     expect(shop).to_be_visible()
     shop.locator('#shop-store').select_option('kroger-windward')
     expect(shop).to_contain_text('12870 Highway 9 N')
+    expect(shop.locator('#shop-store option')).to_have_count(16)
     expect(shop.get_by_role('link',name='Directions')).to_have_attribute('href',re.compile('https://www.google.com/maps/dir/'))
     expect(shop).to_contain_text('not a floor plan or live aisle data')
     expect(shop.locator('.route-line span')).to_have_text(['Start','Produce','Pantry aisles','Spices & seasoning','Meat & seafood','Checkout'])
@@ -139,7 +140,19 @@ def check(browser, url, width, height):
     expect(shop.get_by_text('Aisle 7 · Saved by you')).to_be_visible()
     shop.locator('#shop-zip').fill('30350')
     shop.locator('#shop-zip').press('Tab')
-    expect(shop).to_contain_text('No verified locations')
+    expect(shop.get_by_role('button',name='Look up ZIP')).to_be_visible()
+    def store_response(route):
+        assert "Zip_Code%3D%2730350%27" in route.request.url, route.request.url
+        route.fulfill(json={'features':[{'attributes':{
+          'ObjectId':1,'Store_Name':'Fixture Supermarket','Store_Street_Address':'90 Demo Lane',
+          'Additonal_Address':'','City':'Atlanta','State':'GA','Zip_Code':'30350','Store_Type':'Supermarket'
+        }}]})
+    page.route('https://services1.arcgis.com/**',store_response)
+    shop.get_by_role('button',name='Look up ZIP').click()
+    expect(shop).to_contain_text('1 USDA-listed store for 30350')
+    shop.locator('#shop-store').select_option(label='Fixture Supermarket')
+    expect(shop).to_contain_text('90 Demo Lane')
+    expect(shop).to_contain_text('USDA directory listing')
     shop.get_by_role('button',name='Use another store').click()
     shop.locator('#custom-store-name').fill('Sample grocery')
     shop.locator('#custom-store-address').fill('123 Demo Street')
