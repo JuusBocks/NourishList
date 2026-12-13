@@ -4,8 +4,9 @@ const NourishShopping = (() => {
   const USDA_LOCATOR='https://www.fna.usda.gov/snap/retailer-locator';
   const USDA_API='https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0/query';
   const storeZip='30004';
+  const KROGER_GUIDE='https://www.kroger.com/i/ways-to-shop/store-mode_02-25';
   const appLinks={
-    kroger:['https://www.kroger.com/i/ways-to-shop/store-mode_02-25','Kroger Store Mode'],
+    kroger:[KROGER_GUIDE,'Kroger Store Mode guide'],
     publix:['https://www.publix.com/publix-app/faqs/shopping-list','Publix shopping list aisles'],
     walmart:['https://www.walmart.com/cp/find-an-item-store-maps/6422847','Walmart app aisle & store maps']
   };
@@ -126,6 +127,6 @@ const NourishShopping = (() => {
   }
   const mapsURL = q => 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
   const directionsURL = q => 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
-  return {stores,department,remaining,shoppingName,plan,buildDraft,mapsURL,directionsURL,directoryURL,directoryRows,USDA_LOCATOR};
+  return {stores,department,remaining,shoppingName,plan,buildDraft,mapsURL,directionsURL,directoryURL,directoryRows,USDA_LOCATOR,KROGER_GUIDE};
 })();
 if (typeof module !== 'undefined') module.exports = NourishShopping;

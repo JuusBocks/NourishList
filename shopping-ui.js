@@ -40,12 +40,18 @@ const shoppingPanel = (() => {
   function storeLinks() {
     if (!store) return '';
     const external = (url,label) => '<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' ↗</a>';
+    const kroger=store.aisles===S.KROGER_GUIDE;
+    const storeMode=kroger ?
+      external('https://apps.apple.com/us/app/kroger/id403901186','Kroger app for iPhone')+
+      external('https://play.google.com/store/apps/details?id=com.kroger.mobile','Kroger app for Android')+
+      external(S.KROGER_GUIDE,'Kroger Store Mode guide') :
+      (store.aisles ? external(store.aisles,store.aisleLabel) : '');
     return '<p class="shop-address">'+escape(store.address || store.name)+'</p><div class="shop-links">'+
       external(S.directionsURL(store.name+' '+(store.address || zip)), 'Directions')+
       (store.site ? external(store.site,'Official store page') : '')+
-      (store.aisles ? external(store.aisles,store.aisleLabel) : '')+
+      storeMode+
       (store.layout?.floorPlan ? external(store.layout.floorPlan,'Store’s floor plan') : '')+
-      '</div>'+(store.note ? '<p class="shop-note">'+escape(store.note)+'</p>' : '');
+      '</div>'+(kroger ? '<p class="shop-note">Already have the app? Open Kroger on your phone when you’re at this store. Enable location access for Kroger, enter Store Mode, and search for the product. The links don’t open a live aisle view.</p>' : '')+(store.note ? '<p class="shop-note">'+escape(store.note)+'</p>' : '');
   }
   function route() {
     const items = hooks.items();
