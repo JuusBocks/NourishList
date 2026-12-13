@@ -54,3 +54,23 @@ test('public directory queries accept only five-digit ZIPs and display grocery r
   assert.match(results[0].address,/13 Example Rd, Atlanta, GA 30350/);
   assert.equal(S.stores.filter(s=>s.zip==='30004').length,15);
 });
+
+test('assistant draft includes selected branch and unchecked ingredients only',()=>{
+  const kroger = S.stores.find(s=>s.id==='kroger-windward');
+  const walmart = S.stores.find(s=>s.id==='walmart-windward');
+  const publix = S.stores.find(s=>s.id==='publix-bethany');
+  const rows=[
+    {name:'milk',amount:'1 gallon whole milk'},
+    {name:'lime',amount:'1 lime',checked:true},
+    {name:'Water',amount:'2 cups water'}
+  ];
+  const draft=S.aisleQuestion(rows,kroger);
+  assert.match(draft.prompt,/Windward Commons, 12870 Highway 9 N/);
+  assert.match(draft.prompt,/Not confirmed/);
+  assert.match(draft.prompt,/Do not add anything/);
+  assert.equal(draft.list,'1 gallon whole milk');
+  assert.doesNotMatch(draft.prompt,/lime|water/i);
+  assert.equal(S.aisleAssistant(walmart).name,'Walmart Sparky');
+  assert.equal(S.aisleAssistant(publix),null);
+  assert.equal(S.aisleQuestion([],kroger).prompt,'');
+});

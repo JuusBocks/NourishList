@@ -53,6 +53,21 @@ const shoppingPanel = (() => {
       (store.layout?.floorPlan ? external(store.layout.floorPlan,'Store’s floor plan') : '')+
       '</div>'+(kroger ? '<p class="shop-note">Already have the app? Open Kroger on your phone when you’re at this store. Enable location access for Kroger, enter Store Mode, and search for the product. The links don’t open a live aisle view.</p>' : '')+(store.note ? '<p class="shop-note">'+escape(store.note)+'</p>' : '');
   }
+  function assistant() {
+    const provider=S.aisleAssistant(store), draft=S.aisleQuestion(hooks.items(),store);
+    if(!provider||!draft.prompt)return '';
+    return '<section class="delivery aisle-question" aria-labelledby="aisle-question-title">'+
+      '<h3 id="aisle-question-title">Ask for aisles</h3>'+
+      '<p class="shop-note">Copy a question for this branch and paste it into the store’s assistant. Only unchecked groceries are included. Nothing is sent automatically.</p>'+
+      '<label for="shop-aisle-question">Question to paste</label>'+
+      '<textarea id="shop-aisle-question" rows="7" readonly>'+escape(draft.prompt)+'</textarea>'+
+      '<div class="shop-links"><button type="button" class="primary" data-shop="copy-aisle-question">Copy aisle question</button>'+
+      '<button type="button" class="soft" data-shop="copy-aisle-list">Copy grocery list only</button>'+
+      '<a href="'+escape(provider.url)+'" target="_blank" rel="noopener noreferrer">'+
+      (provider.name==='Walmart Sparky'?'How to open Walmart Sparky':'Open Kroger Shopping Assistant')+' ↗</a></div>'+
+      '<p class="shop-note">'+escape(provider.help)+' Verify any answer before relying on it.</p>'+
+      '<p id="aisle-copy-status" role="status" class="shop-note"></p></section>';
+  }
   function route() {
     const items = hooks.items();
     if (!store) return '<p class="shop-note">Pick a branch to save aisle notes separately for each store.</p>';
@@ -103,7 +118,7 @@ const shoppingPanel = (() => {
       '<label for="custom-store-address">Public store address (optional)</label>'+
       '<input id="custom-store-address" maxlength="110" placeholder="Street address or neighborhood">'+
       '<button class="soft" type="submit">Use this store</button></form>'+
-      storeLinks()+(mode==='delivery'?draft():route())+
+      storeLinks()+(mode==='delivery'?draft():assistant()+route())+
       '<p role="status" id="shop-message" class="shop-note"></p>';
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop=focus?0:previousScroll;
@@ -194,6 +209,23 @@ const shoppingPanel = (() => {
       const form=dialog.querySelector('#shop-custom');
       form.hidden=!form.hidden;
       if(!form.hidden)form.querySelector('input').focus();
+      return;
+    }
+    if(action==='copy-aisle-question' || action==='copy-aisle-list') {
+      const field=dialog.querySelector('#shop-aisle-question');
+      const draft=S.aisleQuestion(hooks.items(),store);
+      const listOnly=action==='copy-aisle-list';
+      const status=dialog.querySelector('#aisle-copy-status');
+      const value=listOnly?draft.list:draft.prompt;
+      try {
+        await navigator.clipboard.writeText(value);
+        status.textContent=listOnly?'Grocery list copied.':'Aisle question copied. Open the assistant and paste it there.';
+      } catch {
+        field.value=value;
+        field.focus();field.select();field.setSelectionRange(0,field.value.length);
+        status.textContent='Copy the selected text, then paste it into the assistant.';
+        field.addEventListener('blur',()=>{field.value=draft.prompt;},{once:true});
+      }
       return;
     }
     if(action==='copy') {

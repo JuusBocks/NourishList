@@ -109,6 +109,28 @@ const NourishShopping = (() => {
         return a.aisle.localeCompare(b.aisle, 'en', {numeric:true});
       }) }));
   }
+  function aisleAssistant(store) {
+    if(store?.aisles===KROGER_GUIDE) return {
+      name:'Kroger Shopping Assistant',url:'https://www.kroger.com/shoppingassistant',
+      help:'Open the assistant, sign in if needed, and paste the question yourself.'
+    };
+    if(store?.aisles===appLinks.walmart[0]) return {
+      name:'Walmart Sparky',url:'https://www.walmart.com/cp/sparky/5291783',
+      help:'On your phone, open Sparky in the Walmart app after signing in. If it cannot confirm an aisle, try Walmart Store Maps.'
+    };
+    return null;
+  }
+  function aisleQuestion(items,store) {
+    const list=remaining(items).map(row=>row.amount.trim()).filter(Boolean).join('\n');
+    if(!list || !aisleAssistant(store))return {list:'',prompt:''};
+    const branch=[store.name,store.address].filter(Boolean).join(', ');
+    return {list,prompt:[
+      'At '+branch+', which aisle or store section has each item below?',
+      'For each item, give the exact product checked and its aisle or section. Include side or bay only if available.',
+      'If you cannot confirm the location at this branch, say "Not confirmed" instead of guessing. Do not add anything to my cart.',
+      '',list
+    ].join('\n')};
+  }
   function buildDraft(items, store, replacements) {
     const rows = remaining(items);
     if (!rows.length) return '';
@@ -127,6 +149,6 @@ const NourishShopping = (() => {
   }
   const mapsURL = q => 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
   const directionsURL = q => 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
-  return {stores,department,remaining,shoppingName,plan,buildDraft,mapsURL,directionsURL,directoryURL,directoryRows,USDA_LOCATOR,KROGER_GUIDE};
+  return {stores,department,remaining,shoppingName,plan,buildDraft,mapsURL,directionsURL,directoryURL,directoryRows,USDA_LOCATOR,KROGER_GUIDE,aisleAssistant,aisleQuestion};
 })();
 if (typeof module !== 'undefined') module.exports = NourishShopping;

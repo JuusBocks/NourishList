@@ -69,3 +69,8 @@ Open [index.html](index.html) in a modern browser or serve the checkout with `py
 Optional browser tests: with Python Playwright and Google Chrome installed, run `python3 tests/browser.py`. The tests exercise desktop and phone layouts, the three recipes, filters, persistence, grocery lists and cook mode. They refresh the screenshots under [docs/screenshots](docs/screenshots/).
 
 The original curry bookmarks [#ingredients](https://juusbocks.github.io/NourishList/#ingredients) and [#preparation](https://juusbocks.github.io/NourishList/#preparation) still open the corresponding sections.
+
+For Kroger and Walmart branches, **Plan a store trip → Ask for aisles** lets you
+copy an aisle question or just the unchecked grocery list. Open Kroger's web
+assistant or find Sparky in the signed-in Walmart app and paste it yourself.
+NourishList does not send the question, fetch answers, or change your cart.
