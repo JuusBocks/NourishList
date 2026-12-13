@@ -119,7 +119,9 @@ function reader(r) {
     <h1>${r.title}</h1><p class="summary">${r.summary}</p>
     <div class="quick"><a href="#recipe/${r.id}/ingredients">Ingredients</a><a href="#recipe/${r.id}/steps">Preparation</a>
     <button class="link" data-action="print">Print</button></div></div>
-    <img width="600" height="430" src="${r.image}" alt="${r.alt}"></div>
+    <figure class="serving-photo"><img width="600" height="430" src="${r.image}" alt="${r.alt}">
+    ${r.photo ? `<figcaption>Serving photo: ${r.photo.caption} · <a href="${r.photo.source}">${r.photo.by}</a> ·
+    <a href="${r.photo.terms}">${r.photo.license}</a> · Resized and cropped for display</figcaption>` : ''}</figure></div>
     <div class="line controls"><div class="stepper"><button aria-label="Fewer servings" data-action="less">−</button>
     <output aria-live="polite"></output><button aria-label="More servings" data-action="more">+</button></div>
     <div class="actions"><button class="soft" data-action="basket"></button>

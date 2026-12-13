@@ -21,6 +21,14 @@ A small weeknight cookbook hosted on [GitHub Pages](https://juusbocks.github.io/
 | --- | --- | --- |
 | ![Mobile recipe search](docs/screenshots/cookbook-mobile.jpg) | ![Curry serving controls](docs/screenshots/recipe-mobile.jpg) | ![Air fryer step and timer](docs/screenshots/cook-mode.jpg) |
 
+## Photo credits
+
+Serving photos show comparable dishes, not tests of these exact recipes. The published files are resized, stripped of camera metadata, and cropped by the page layout. The Wikimedia images remain CC BY-SA 4.0, including the resized files.
+
+- [Tofu curry with rice](https://commons.wikimedia.org/wiki/File:Tofu_curry_with_rice.jpg) by Anna Korcheva ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+- [Creamy pasta with grilled chicken](https://www.pexels.com/photo/cooked-pasta-with-meat-on-white-ceramic-plate-10165859/) by Vladimír Sládek ([Pexels License](https://www.pexels.com/license/)).
+- [Oven-baked teriyaki salmon with vegetables](https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Oven-baked_teriyaki_salmon_with_vegetables.jpg) by Liat Portal / HaJunkiyada ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+
 ## Add a recipe
 
 Duplicate an entry in [recipes.js](recipes.js). Give it a unique, stable lowercase ID, set the base servings and time in minutes, and add a local image and descriptive alt text. Use a photo or illustration you have permission to publish.

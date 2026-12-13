@@ -53,6 +53,8 @@ def check(browser, url, width, height):
     expect(page.locator('.card')).to_have_count(1)
     click('.card a')
     expect(page.locator('h1')).to_have_text('Honey garlic salmon')
+    expect(page.locator('.serving-photo figcaption')).to_contain_text('Liat Portal')
+    expect(page.locator('.serving-photo a').last).to_have_attribute('href','https://creativecommons.org/licenses/by-sa/4.0/')
     click('[data-action=more]')
     expect(page.locator('#ingredients-list')).to_contain_text('3 salmon fillets')
     click('[data-check=prep0]')
