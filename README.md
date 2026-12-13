@@ -1,14 +1,14 @@
 # The Dinner Edit
 
-A small weeknight cookbook hosted on [GitHub Pages](https://juusbocks.github.io/coconut-curry-recipe/). Pick a recipe, change the servings and check off what you need. Each recipe starts at two servings.
+A small weeknight cookbook hosted on [GitHub Pages](https://juusbocks.github.io/NourishList/). Pick a recipe, change the servings and check off what you need. Each recipe starts at two servings.
 
-[![Recipe index with tofu curry, chicken pasta and glazed salmon](docs/screenshots/cookbook-desktop.jpg)](https://juusbocks.github.io/coconut-curry-recipe/)
+[![Recipe index with tofu curry, chicken pasta and glazed salmon](docs/screenshots/cookbook-desktop.jpg)](https://juusbocks.github.io/NourishList/)
 
 | Dinner | Time | Start here |
 | --- | --- | --- |
-| [Crispy tofu coconut curry](https://juusbocks.github.io/coconut-curry-recipe/#recipe/tofu-coconut-curry) | 40 min | Press the tofu while the rice cooks. |
-| [Creamy garlic chicken pasta](https://juusbocks.github.io/coconut-curry-recipe/#recipe/garlic-chicken-pasta) | 25 min | Reserve a mug of pasta water before draining. |
-| [Honey garlic salmon](https://juusbocks.github.io/coconut-curry-recipe/#recipe/honey-garlic-salmon) | 35 min | Roast the potatoes first. |
+| [Crispy tofu coconut curry](https://juusbocks.github.io/NourishList/#recipe/tofu-coconut-curry) | 40 min | Press the tofu while the rice cooks. |
+| [Creamy garlic chicken pasta](https://juusbocks.github.io/NourishList/#recipe/garlic-chicken-pasta) | 25 min | Reserve a mug of pasta water before draining. |
+| [Honey garlic salmon](https://juusbocks.github.io/NourishList/#recipe/honey-garlic-salmon) | 35 min | Roast the potatoes first. |
 
 ## From grocery store to dinner table
 
@@ -35,4 +35,4 @@ Open [index.html](index.html) in a modern browser or serve the checkout with `py
 
 Optional browser tests: with Python Playwright and Google Chrome installed, run `python3 tests/browser.py`. The tests exercise desktop and phone layouts, the three recipes, filters, persistence, grocery lists and cook mode. They refresh the screenshots under [docs/screenshots](docs/screenshots/).
 
-The original curry bookmarks [#ingredients](https://juusbocks.github.io/coconut-curry-recipe/#ingredients) and [#preparation](https://juusbocks.github.io/coconut-curry-recipe/#preparation) still open the corresponding sections.
+The original curry bookmarks [#ingredients](https://juusbocks.github.io/NourishList/#ingredients) and [#preparation](https://juusbocks.github.io/NourishList/#preparation) still open the corresponding sections.
