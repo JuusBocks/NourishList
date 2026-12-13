@@ -41,6 +41,7 @@ def check(browser, url, width, height):
     expect(page.locator('.card')).to_have_count(3)
     expect(page.locator('.brand')).to_have_text('NourishList')
     expect(page).to_have_title('Recipes · NourishList')
+    expect(page.get_by_role('heading', name='I’m Hungry', exact=True)).to_be_visible()
     expect(page.locator('.intro-note')).to_contain_text('made in my kitchen')
     snap('cookbook-mobile' if mobile else 'cookbook-desktop')
     page.get_by_role('searchbox').fill('spinach')

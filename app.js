@@ -75,7 +75,7 @@ function index() {
   const favorites = view === 'favorites';
   const tags = ['All', '30 min or less', ...new Set(recipes.map(r => r.tag))];
   main.innerHTML = `<div class="intro"><div><p class="eyebrow">My personal cookbook</p>
-    <h1>${favorites ? 'Your <i>favorites.</i>' : 'What’s for <i>dinner?</i>'}</h1>
+    <h1>${favorites ? 'Your <i>favorites.</i>' : 'I’m <i>Hungry</i>'}</h1>
     ${favorites ? '' : '<p class="intro-note">Recipes I’ve made in my kitchen and want to make again.</p>'}</div>
     <label class="search">${icon('search')}<input type="search" aria-label="Search recipes or ingredients" placeholder="Search recipes or ingredients"></label></div>
     <div class="toolbar"><div class="chips" aria-label="Filter recipes">${tags.map(t => `<button class="pill" data-filter="${t}" aria-pressed="${filter === t}">${t}</button>`).join('')}</div>
