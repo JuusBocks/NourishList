@@ -177,10 +177,29 @@ function updateProgress() {
     $('#grocery-count').textContent = done + ' of ' + total + ' picked up';
   }
 }
+function shoppingRows() {
+  return basket().flatMap(r => r.ingredients.map((item,i) => ({
+    id:r.id + ':' + i, recipe:r.title, recipeId:r.id, index:i,
+    name:item[2], amount:ingredient(r,i), checked:has(r,'shop'+i)
+  })));
+}
+function pickShoppingRow(row) {
+  const r=byId(row.recipeId);
+  if(!r || !Number.isInteger(row.index) || !r.ingredients[row.index]) return;
+  save(field(r,'shop'+row.index),true);
+  const checkbox=main.querySelector('[data-recipe="'+r.id+'"][data-check="shop'+row.index+'"]');
+  if(checkbox)checkbox.checked=true;
+  updateProgress();
+}
 function groceries() {
   const selected = basket();
   main.innerHTML = `<div class="grocery"><div class="crumb">${back}</div><h1>Grocery <i>list.</i></h1>
     ${selected.length ? `<div class="progress"><span id="grocery-count" class="small"></span><button data-action="print" class="link">Print</button></div>
+    <aside class="shop-actions" aria-label="Shopping options">
+      <div><b>How are you shopping?</b><p class="small">Pick a store for a route, or copy a delivery draft.</p></div>
+      <div class="actions"><button class="soft" data-action="plan-shop">Plan a store trip</button>
+      <button class="soft" data-action="draft-shop">Draft delivery</button></div>
+    </aside>
     ${selected.map(r => `<section><div class="line"><h2><a href="#recipe/${r.id}">${r.title}</a></h2>
     <button class="link small" data-remove="${r.id}">Remove</button></div><p class="small">${servings(r)} ${plural(servings(r),'serving')}</p>
     ${r.ingredients.map((_,i) => checkbox(r,'shop',i,ingredient(r,i))).join('')}</section>`).join('')}
@@ -260,6 +279,10 @@ document.addEventListener('click', async e => {
   const r = recipe;
   switch (data.action) {
     case 'clear': query = ''; filter = 'All'; index(); $('.search input').focus(); break;
+    case 'plan-shop': case 'draft-shop':
+      shoppingPanel.open(data.action==='draft-shop'?'delivery':'route',
+        {items:shoppingRows,pick:pickShoppingRow,load,save},button);
+      break;
     case 'print': window.print(); break;
     case 'more': case 'less':
       save(field(r,'servings'),servings(r)+(data.action==='more'?1:-1));
@@ -305,6 +328,7 @@ document.addEventListener('click', async e => {
 function route() {
   if (location.hash === '#main') { main.focus(); return; }
   if (modal.open) modal.close();
+  shoppingPanel.close();
   const [page,id,section] = location.hash.slice(1).split('/');
   const legacy = ['ingredients','preparation','steps'].includes(page);
   recipe = legacy ? byId('tofu-coconut-curry') : (page === 'recipe' ? byId(id) : null);

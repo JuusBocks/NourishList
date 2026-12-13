@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+import re
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,6 +92,61 @@ def check(browser, url, width, height):
     expect(page.locator('.recipe-video')).to_have_count(0)
     click('#nav-groceries')
     expect(page.locator('.grocery')).to_contain_text('3 salmon fillets')
+    click('[data-action=plan-shop]')
+    shop=page.get_by_role('dialog',name='Plan a store trip')
+    expect(shop).to_be_visible()
+    shop.locator('#shop-store').select_option('kroger-windward')
+    expect(shop).to_contain_text('12870 Highway 9 N')
+    expect(shop.get_by_role('link',name='Directions')).to_have_attribute('href',re.compile('https://www.google.com/maps/dir/'))
+    expect(shop).to_contain_text('not a floor plan or live aisle data')
+    expect(shop.locator('.route-line span')).to_have_text(['Start','Produce','Pantry aisles','Spices & seasoning','Meat & seafood','Checkout'])
+    honey=shop.locator('.route-stops ul > li').filter(has_text='2¼ tbsp honey').first
+    honey.locator('summary').click()
+    honey.locator('[data-note]').fill('7')
+    honey.locator('[data-shop=save-note]').click()
+    expect(shop).to_contain_text('Aisle 7 · Saved by you')
+    shop.locator('#shop-store').select_option('publix-bethany')
+    expect(shop).to_contain_text('13800 Highway 9 N')
+    expect(shop.get_by_text('Aisle 7 · Saved by you')).to_have_count(0)
+    shop.locator('#shop-store').select_option('kroger-windward')
+    expect(shop.get_by_text('Aisle 7 · Saved by you')).to_be_visible()
+    shop.get_by_role('button',name='Mark 3 salmon fillets picked up',exact=True).click()
+    expect(shop.get_by_role('button',name='Mark 3 salmon fillets picked up',exact=True)).to_have_count(0)
+    if mobile:
+        snap('shopping-route')
+    shop.get_by_role('button',name='Close shopping planner').click()
+    expect(page.locator('#grocery-count')).to_have_text('1 of 8 picked up')
+    click('[data-action=draft-shop]')
+    delivery=page.get_by_role('dialog',name='Draft delivery')
+    expect(delivery).to_contain_text('Nothing is sent or ordered')
+    value=delivery.locator('#shop-draft').input_value()
+    assert '3 salmon fillets' not in value and '2¼ tbsp honey' in value,value
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {value:{writeText:async text => {window.copiedDraft=text}}, configurable:true})")
+    delivery.get_by_role('button',name='Copy draft').click()
+    expect(delivery.get_by_role('status')).to_contain_text('No order placed.')
+    assert page.evaluate('window.copiedDraft') == value
+    expect(delivery.get_by_role('link',name='Open Uber Eats')).to_have_attribute('href','https://www.ubereats.com/near-me/grocery')
+    delivery.locator('#shop-provider').select_option('instacart')
+    delivery.locator('#shop-replace').select_option('similar')
+    expect(delivery.locator('#shop-draft')).to_have_value(re.compile('similar size or brand is OK'))
+    if mobile:
+        snap('delivery-draft')
+    delivery.get_by_role('button',name='Close shopping planner').click()
+    page.reload()
+    expect(page.locator('#grocery-count')).to_have_text('1 of 8 picked up')
+    click('[data-action=plan-shop]')
+    expect(shop.locator('#shop-store')).to_have_value('kroger-windward')
+    expect(shop.get_by_text('Aisle 7 · Saved by you')).to_be_visible()
+    shop.locator('#shop-zip').fill('30350')
+    shop.locator('#shop-zip').press('Tab')
+    expect(shop).to_contain_text('No verified locations')
+    shop.get_by_role('button',name='Use another store').click()
+    shop.locator('#custom-store-name').fill('Sample grocery')
+    shop.locator('#custom-store-address').fill('123 Demo Street')
+    shop.get_by_role('button',name='Use this store',exact=True).click()
+    expect(shop).to_contain_text('123 Demo Street')
+    shop.get_by_role('button',name='Close shopping planner').click()
+    click('[data-action=uncheck]')
     click('[data-check=shop0]')
     page.reload()
     expect(page.locator('[data-check=shop0]')).to_be_checked()
@@ -131,7 +187,7 @@ def check(browser, url, width, height):
     click('[data-action=reset]')
     expect(page.locator('#prep-progress')).to_contain_text('0 of 20')
     assert not errors, errors
-    print('PASS',width,'index, filters, favorite, 3 recipes, serving fractions, progress, groceries, timer, legacy URLs')
+    print('PASS',width,'recipes, legacy URLs, grocery checklist, store route, saved aisle notes, and delivery draft')
     ctx.close()
 
 

@@ -1,0 +1,185 @@
+'use strict';
+
+const shoppingPanel = (() => {
+  const dialog = document.getElementById('shop-planner');
+  const storeKey = 'shopping:store';
+  const noteKey = id => 'shopping:aisles:'+id;
+  const S = NourishShopping;
+  const escape = value => String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+  const providers = {
+    uber:{ label:'Uber Eats', url:'https://www.ubereats.com/near-me/grocery',
+      help:'In the Uber Eats app, select an available grocery store. If you see Cart Assistant, paste the ingredient list there, then review the cart yourself.' },
+    instacart:{ label:'Instacart', url:'https://www.instacart.com/store',
+      help:'Choose an available store on Instacart and use the draft to find items. No cart is prefilled.' }
+  };
+  let hooks, mode, trigger, zip = '30004', store = null, replacement='ask', provider='uber';
+  const closeButton = '<button type="button" class="link" data-shop="close" aria-label="Close shopping planner">Close</button>';
+  function selectStore() {
+    const places = S.stores.filter(s=>s.zip===zip);
+    const options = places.map(s=>'<option value="'+s.id+'"'+(store?.id===s.id?' selected':'')+'>'+escape(s.name)+'</option>').join('');
+    const other = store?.custom===true;
+    const list = options + (other ? '<option value="custom" selected>'+escape(store.name)+'</option>' : '');
+    return '<div class="shop-area"><label for="shop-zip">Shopping ZIP</label>'+
+      '<input id="shop-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="'+escape(zip)+'">'+
+      '<label for="shop-store">Supermarket</label><select id="shop-store">'+
+      '<option value="">Choose a location</option>'+list+'</select></div>'+
+      (!places.length ? '<p class="shop-note">No verified locations are built in for this ZIP. Find a store on Maps, then save it here.</p>' : '')+
+      '<div class="shop-links"><a href="'+S.mapsURL('grocery supermarkets near '+zip)+'" target="_blank" rel="noopener noreferrer">Find stores on Maps ↗</a>'+
+      '<button data-shop="custom" class="link">Use another store</button></div>';
+  }
+  function storeLinks() {
+    if (!store) return '';
+    const external = (url,label) => '<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' ↗</a>';
+    return '<p class="shop-address">'+escape(store.address || store.name)+'</p><div class="shop-links">'+
+      external(S.directionsURL(store.name+' '+(store.address || zip)), 'Directions')+
+      (store.site ? external(store.site,'Official store page') : '')+
+      (store.aisles ? external(store.aisles,store.aisleLabel) : '')+
+      (store.layout?.floorPlan ? external(store.layout.floorPlan,'Store’s floor plan') : '')+
+      '</div>';
+  }
+  function route() {
+    const items = hooks.items();
+    if (!store) return '<p class="shop-note">Pick a branch to save aisle notes separately for each store.</p>';
+    const notes = hooks.load(noteKey(store.id),{});
+    const sections = S.plan(items,notes,store.layout);
+    if (!sections.length) return '<p class="shop-note">Everything on this trip is checked off.</p>';
+    return '<section class="trip" aria-label="Shopping route"><h3>Suggested route</h3>'+
+      '<p class="shop-note">'+(store.layout ? 'Ordered by the store layout; availability can change.' :
+      'Department estimates, not a floor plan or live aisle data. Grab chilled and frozen items last.')+'</p>'+
+      '<div class="route-line" aria-hidden="true"><span>Start</span>'+sections.map(s=>'<span>'+s.title+'</span>').join('')+
+      '<span>Checkout</span></div><ol class="route-stops">'+sections.map(section =>
+        '<li><h4>'+section.title+'</h4><ul>'+section.rows.map(row =>
+          '<li><div class="route-item"><button type="button" class="shop-tick" data-shop="picked" data-row="'+row.id+
+          '" aria-label="Mark '+escape(row.amount)+' picked up">✓</button>'+
+          '<div><b>'+escape(row.amount)+'</b><span class="shop-note">'+escape(row.recipe)+'</span>'+
+          (row.aisle ? '<span class="aisle-pin">'+escape(row.aisle)+' · Saved by you</span>' : '')+'</div></div>'+
+          '<details class="aisle-edit"><summary>'+(row.aisle?'Edit aisle note':'Add aisle note')+'</summary>'+
+          '<label>Aisle or area <input type="text" maxlength="42" data-note="'+row.id+'" value="'+escape(notes[S.shoppingName(row.name)]||'')+
+          '" placeholder="e.g. 7 or produce wall"></label><button class="soft" data-shop="save-note" data-row="'+row.id+'">Save</button></details></li>'
+        ).join('')+'</ul></li>').join('')+'</ol></section>';
+  }
+  function draft() {
+    const draftText=S.buildDraft(hooks.items(),store,replacement);
+    const p=providers[provider];
+    return '<section class="delivery" aria-label="Delivery draft"><h3>Delivery draft</h3>'+
+      '<p class="shop-note">Only unchecked items. Nothing is sent or ordered from NourishList.</p>'+
+      '<div class="shop-area"><label for="shop-provider">Delivery service</label>'+
+      '<select id="shop-provider"><option value="uber"'+(provider==='uber'?' selected':'')+'>Uber Eats</option>'+
+      '<option value="instacart"'+(provider==='instacart'?' selected':'')+'>Instacart</option></select>'+
+      '<label for="shop-replace">Substitutions</label><select id="shop-replace">'+
+      '<option value="ask"'+(replacement==='ask'?' selected':'')+'>Ask first</option>'+
+      '<option value="similar"'+(replacement==='similar'?' selected':'')+'>Similar size or brand is OK</option></select></div>'+
+      (draftText ? '<label for="shop-draft">List to review and copy</label>'+
+        '<textarea id="shop-draft" rows="8" readonly>'+escape(draftText)+'</textarea>'+
+        '<div class="shop-links"><button class="primary" data-shop="copy">Copy draft</button>'+
+        '<a href="'+p.url+'" target="_blank" rel="noopener noreferrer">Open '+p.label+' ↗</a></div>'+
+        '<p class="shop-note">'+p.help+' Availability, prices, and checkout are confirmed by the provider.</p>' :
+        '<p class="shop-note">There are no unchecked grocery items to put in a draft.</p>')+'</section>';
+  }
+  function render(focus) {
+    const previousScroll=dialog.scrollTop;
+    const title = mode==='delivery'?'Draft delivery':'Plan a store trip';
+    dialog.innerHTML='<div class="shop-top"><h2 id="shop-title" tabindex="-1">'+title+'</h2>'+closeButton+'</div>'+
+      '<p class="shop-note">Your list and aisle notes stay in this browser.</p>'+
+      selectStore()+
+      '<form id="shop-custom" hidden><label for="custom-store-name">Store and branch name</label>'+
+      '<input id="custom-store-name" maxlength="65" required placeholder="e.g. Your local supermarket">'+
+      '<label for="custom-store-address">Public store address (optional)</label>'+
+      '<input id="custom-store-address" maxlength="110" placeholder="Street address or neighborhood">'+
+      '<button class="soft" type="submit">Use this store</button></form>'+
+      storeLinks()+(mode==='delivery'?draft():route())+
+      '<p role="status" id="shop-message" class="shop-note"></p>';
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop=focus?0:previousScroll;
+    const next=focus ? dialog.querySelector('#shop-title') : null;
+    if (next) next.focus({preventScroll:true});
+  }
+  function message(text) {dialog.querySelector('#shop-message').textContent=text;}
+  function saveStore(next) {store=next;hooks.save(storeKey,next);}
+  function open(type, callbacks, button) {
+    hooks=callbacks;trigger=button;mode=type;
+    const previous=hooks.load(storeKey,null);
+    store=S.stores.find(s=>s.id===previous?.id) ||
+      (previous?.custom && typeof previous.name==='string' && /^custom-[a-z0-9]+$/.test(previous.id)?previous:null);
+    zip=store?.zip||hooks.load('shopping:zip','30004');
+    if (!/^\d{5}$/.test(zip)) zip='30004';
+    render(true);
+  }
+  dialog.addEventListener('change',e=>{
+    const field=e.target;
+    if (field.id==='shop-zip') {
+      if (!/^\d{5}$/.test(field.value)) {
+        field.setCustomValidity('Enter a five-digit US ZIP code.');
+        field.reportValidity();
+        return;
+      }
+      zip=field.value;
+      hooks.save('shopping:zip',zip);
+      if (store?.zip!==zip) saveStore(null);
+      render(false);
+      dialog.querySelector('#shop-store').focus();
+    } else if (field.id==='shop-store') {
+      if (field.value==='custom') return;
+      saveStore(S.stores.find(s=>s.id===field.value)||null);
+      render(false);
+      dialog.querySelector('#shop-store').focus();
+    } else if (field.id==='shop-provider' || field.id==='shop-replace') {
+      if (field.id==='shop-provider') provider=Object.hasOwn(providers,field.value)?field.value:'uber';
+      else replacement=field.value==='similar'?'similar':'ask';
+      render(false);
+      dialog.querySelector('#'+field.id).focus();
+    }
+  });
+  dialog.addEventListener('input',e=>{if(e.target.id==='shop-zip')e.target.setCustomValidity('');});
+  dialog.addEventListener('submit',e=>{
+    if(e.target.id!=='shop-custom') return;
+    e.preventDefault();
+    const name=dialog.querySelector('#custom-store-name').value.trim();
+    const address=dialog.querySelector('#custom-store-address').value.trim();
+    if (!name) return;
+    const text=(zip+' '+name+' '+address).toLowerCase();
+    let hash=0;
+    for (const char of text) hash=(hash*31+char.charCodeAt(0))>>>0;
+    saveStore({custom:true,id:'custom-'+hash.toString(36),name,address,zip});
+    render(false);message('Store saved on this device.');
+    dialog.querySelector('#shop-store').focus();
+  });
+  dialog.addEventListener('click',async e=>{
+    const target=e.target.closest('[data-shop]');
+    if (!target) return;
+    const action=target.dataset.shop;
+    if (action==='close') {dialog.close();return;}
+    if (action==='custom') {
+      const form=dialog.querySelector('#shop-custom');
+      form.hidden=!form.hidden;
+      if(!form.hidden)form.querySelector('input').focus();
+      return;
+    }
+    if(action==='copy') {
+      const field=dialog.querySelector('#shop-draft');
+      try {await navigator.clipboard.writeText(field.value);message('Delivery draft copied. No order placed.');}
+      catch {field.focus();field.select();message('Copy the selected text. No order placed.');}
+      return;
+    }
+    const row=hooks.items().find(item=>item.id===target.dataset.row);
+    if(!row || !store)return;
+    if(action==='picked') {
+      hooks.pick(row);
+      render(false);
+      message(row.amount+' marked as picked up.');
+      (dialog.querySelector('.shop-tick') || dialog.querySelector('[data-shop="close"]')).focus({preventScroll:true});
+    } else if(action==='save-note') {
+      const notes={...hooks.load(noteKey(store.id),{})};
+      const key=S.shoppingName(row.name);
+      const value=target.closest('details').querySelector('input').value.trim().slice(0,42);
+      if(value) notes[key]=value; else delete notes[key];
+      hooks.save(noteKey(store.id),notes);
+      render(false);message(value?'Aisle note saved for this branch.':'Aisle note removed.');
+      dialog.querySelector('#shop-store').focus({preventScroll:true});
+    }
+  });
+  dialog.addEventListener('close',()=>{if(trigger?.isConnected)trigger.focus({preventScroll:true});});
+  return {open, close:()=>{if(dialog.open)dialog.close();}};
+})();

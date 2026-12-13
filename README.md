@@ -21,6 +21,14 @@ My personal collection of meals I’ve made at home, hosted on [GitHub Pages](ht
 | --- | --- | --- |
 | ![Mobile recipe search](docs/screenshots/cookbook-mobile.jpg) | ![Curry serving controls](docs/screenshots/recipe-mobile.jpg) | ![Air fryer step and timer](docs/screenshots/cook-mode.jpg) |
 
+## Plan a grocery trip
+
+From a recipe, set the servings and tap **Add to list**. On the grocery list, choose **Plan a store trip** or **Draft delivery**.
+
+- **Store trip:** the starter picker lists three public supermarket branches near ZIP 30004. For a different ZIP, open Maps and save the store you choose. The suggested route groups unchecked items by department, with refrigerated and frozen items near the end. [Route preview](docs/screenshots/shopping-route.jpg) shows a sample shopper-entered aisle note, not a verified aisle. This is not a physical floor plan. Save an aisle note against a specific branch after checking the store’s signs or app. Tap the checkmark to mark an item picked up on the original list as well.
+- **Exact aisles:** [Kroger Store Mode](https://www.kroger.com/i/ways-to-shop/store-mode_02-25) and [Publix shopping lists](https://www.publix.com/publix-app/faqs/shopping-list) show item locations for a selected branch. NourishList does not fetch aisle numbers, verify stock, or have a floor plan for these branches. A later verified store layout can define the department order and link to the publisher’s floor plan.
+- **Delivery:** copy a draft of unchecked ingredients with scaled quantities and a substitution preference. Open Uber Eats or Instacart yourself and review availability, prices and substitutions before checkout. In the Uber Eats app, [Cart Assistant](https://www.uber.com/us/en/newsroom/the-shortcut-your-grocery-lists-been-waiting-for/) can take a list where available. No order is sent or cart prefilled by NourishList. [See the delivery draft preview](docs/screenshots/delivery-draft.jpg). Its grocery list, store preferences and notes are kept in this browser. A full [Instacart list link](https://docs.instacart.com/developer_platform_api/api/products/create_shopping_list_page/) or live [Kroger aisle data](https://www.postman.com/kroger/the-kroger-co-s-public-workspace/http-request/4826685-06dfe544-1c32-4b3f-ab2e-3cda6e249ba9) would require a backend with protected credentials, not API keys in GitHub Pages.
+
 ## Photo credits
 
 Serving photos show comparable dishes, not tests of these exact recipes. The published files are resized, stripped of camera metadata, and cropped by the page layout. The Wikimedia images remain CC BY-SA 4.0, including the resized files.
