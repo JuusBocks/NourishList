@@ -3,138 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Crispy air-fried tofu, a golden coconut curry with carrots, and jasmine rice for two.">
-  <title>Crispy Tofu Coconut Curry with Rice</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --paper: #fcf5e8;
-      --ink: #29221c;
-      --accent: #96391e;
-      --line: #dacbb9;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
-    main { width: min(70rem, calc(100% - 3rem)); margin: 3rem auto 5rem; }
-    h1, h2, h3 { line-height: 1.1; margin: 0; }
-    h1, h2 { font-family: Georgia, serif; font-weight: 500; }
-    h1 { max-width: 12ch; font-size: clamp(2.75rem, 6.1vw, 5.5rem); letter-spacing: -.05em; }
-    h2 { font-size: 2.25rem; letter-spacing: -.03em; }
-    h3 { font-size: 1.05rem; }
-    .hero { display: grid; gap: clamp(1.5rem, 4vw, 4rem); grid-template-columns: 1fr 1fr; align-items: center; }
-    .hero img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: 1.25rem; }
-    .summary { max-width: 39ch; font-size: 1.12rem; }
-    .details { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; margin: 1.4rem 0; list-style: none; color: var(--accent); font-weight: 700; }
-    a { color: var(--accent); text-underline-offset: .25em; }
-    .recipe { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(2rem, 7vw, 6rem); margin-top: 2.75rem; padding-top: 2.25rem; border-top: 1px solid var(--line); }
-    .ingredients { display: grid; gap: 1.3rem; margin-top: 1.4rem; }
-    fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-    legend { font-weight: 750; padding: 0; margin-bottom: .3rem; }
-    label { display: flex; align-items: baseline; gap: .65rem; padding: .22rem 0; cursor: pointer; }
-    input { margin: 0; accent-color: var(--accent); transform: translateY(.07rem); flex: none; width: 1rem; height: 1rem; }
-    input:checked + span { text-decoration: line-through; color: #6c5c50; }
-    ol { margin: 1.4rem 0 0; padding-left: 1.65rem; }
-    ol li { padding: 0 0 1.2rem .45rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
-    ol li::marker { color: var(--accent); font-weight: 800; }
-    ol p { margin: .4rem 0 0; }
-    .tip { border-left: .2rem solid var(--accent); padding-left: 1rem; }
-    @media (max-width: 42rem) {
-      main { width: calc(100% - 2rem); margin-top: 1.5rem; }
-      .hero, .recipe { grid-template-columns: 1fr; }
-    }
-    @media print {
-      body { background: #fff; }
-      main { width: 100%; margin: 0; }
-      .hero, .recipe { grid-template-columns: 1fr; gap: 1rem; }
-      .hero img, nav { display: none; }
-      h1 { max-width: none; font-size: 2.3rem; }
-      fieldset, ol li { break-inside: avoid; }
-    }
-  </style>
+  <meta name="description" content="The Dinner Edit: a small collection of weeknight recipes. Scale the ingredients, build a grocery list and cook one step at a time.">
+  <meta name="theme-color" content="#fbf8ef">
+  <title>The Dinner Edit · A weeknight cookbook</title>
+  <link rel="icon" href="art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="recipes.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-  <main>
-    <header class="hero">
-      <div>
-        <h1>Crispy tofu coconut curry with rice</h1>
-        <p class="summary">Golden air-fried tofu over jasmine rice and a creamy coconut curry with carrots, ginger and lime.</p>
-        <ul class="details" aria-label="Recipe details">
-          <li>35–40 minutes</li>
-          <li>2 servings</li>
-          <li>Vegetarian</li>
-        </ul>
-        <nav aria-label="Recipe sections">
-          <a href="#ingredients">Ingredients</a> · <a href="#preparation">Preparation</a>
-        </nav>
-      </div>
-      <img src="coconut-curry.jpg" alt="Golden tofu cubes, jasmine rice and carrot coconut curry in a ceramic bowl" width="1200" height="900">
-    </header>
-    <div class="recipe">
-      <section aria-labelledby="ingredients">
-        <h2 id="ingredients">Ingredients</h2>
-        <div class="ingredients">
-          <fieldset>
-            <legend>Jasmine rice</legend>
-            <label><input type="checkbox"><span>1 cup uncooked jasmine rice</span></label>
-            <label><input type="checkbox"><span>1¼ cups water</span></label>
-            <label><input type="checkbox"><span>¼ tsp fine salt</span></label>
-          </fieldset>
-          <fieldset>
-            <legend>Crispy tofu</legend>
-            <label><input type="checkbox"><span>1 block (14 oz) firm tofu</span></label>
-            <label><input type="checkbox"><span>1 tbsp neutral oil</span></label>
-            <label><input type="checkbox"><span>½ tsp garlic powder</span></label>
-            <label><input type="checkbox"><span>½ tsp paprika</span></label>
-            <label><input type="checkbox"><span>¼ tsp fine salt and a pinch of black pepper</span></label>
-            <label><input type="checkbox"><span>2 tbsp cornstarch</span></label>
-          </fieldset>
-          <fieldset>
-            <legend>Coconut curry</legend>
-            <label><input type="checkbox"><span>1 tbsp neutral oil</span></label>
-            <label><input type="checkbox"><span>1 small onion, diced</span></label>
-            <label><input type="checkbox"><span>2 medium carrots, thinly sliced</span></label>
-            <label><input type="checkbox"><span>2 garlic cloves, minced</span></label>
-            <label><input type="checkbox"><span>1 tsp grated fresh ginger</span></label>
-            <label><input type="checkbox"><span>1 tbsp curry powder</span></label>
-            <label><input type="checkbox"><span>½ tsp ground turmeric</span></label>
-            <label><input type="checkbox"><span>1 can (13.5 fl oz) full-fat coconut milk</span></label>
-            <label><input type="checkbox"><span>½ lime or lemon</span></label>
-            <label><input type="checkbox"><span>Fine salt, to taste</span></label>
-            <label><input type="checkbox"><span>Cilantro or chili flakes, optional</span></label>
-          </fieldset>
-        </div>
-      </section>
-      <section aria-labelledby="preparation">
-        <h2 id="preparation">Preparation</h2>
-        <ol>
-          <li>
-            <h3>Cook the rice</h3>
-            <p>Rinse the rice with cold water and drain it. Bring the rice, water and salt to a boil in a saucepan. Cover, turn the heat to low and cook for 15 minutes. Take the pan off the heat and let it rest covered for 5 minutes, then fluff with a fork.</p>
-          </li>
-          <li>
-            <h3>Season the tofu</h3>
-            <p>While the rice cooks, drain and press the tofu for 10–15 minutes. Cut it into bite-sized cubes. Toss with the oil, garlic powder, paprika, salt and pepper, then toss with the cornstarch until evenly coated.</p>
-          </li>
-          <li>
-            <h3>Air-fry the tofu</h3>
-            <p>Preheat the air fryer to <strong>400°F (205°C)</strong>. Arrange the tofu in a single layer and cook for 15–18 minutes, shaking the basket halfway through. The cubes should be golden and crisp.</p>
-          </li>
-          <li>
-            <h3>Sauté the vegetables</h3>
-            <p>While the tofu cooks, heat the oil in a skillet over medium heat. Sauté the onion for 3 minutes, add the carrots and cook for 4–5 minutes. Stir in the garlic and ginger and cook for another 30 seconds.</p>
-          </li>
-          <li>
-            <h3>Simmer the coconut curry</h3>
-            <p>Stir in the curry powder and turmeric for 30 seconds. Pour in the whole can of coconut milk and reduce the heat to medium-low. Simmer uncovered for 8–12 minutes, until the carrots are tender. Season with salt and finish with lime or lemon juice.</p>
-          </li>
-          <li>
-            <h3>Assemble and serve</h3>
-            <p>Divide the rice between two bowls. Spoon the curry over the rice and add the crispy tofu. Finish with cilantro or chili flakes if you like.</p>
-          </li>
-        </ol>
-        <p class="tip">Add the tofu just before serving to keep it crisp.</p>
-      </section>
-    </div>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top wrap">
+    <a href="#recipes" class="brand"><img src="art/mark.svg" width="39" height="39" alt="">The Dinner Edit</a>
+    <nav aria-label="Cookbook">
+      <a href="#recipes" id="nav-recipes">Recipes</a>
+      <a href="#favorites" id="nav-favorites"><span data-icon="heart"></span>Favorites</a>
+      <a href="#groceries" id="nav-groceries"><span data-icon="bag"></span>Grocery list <b id="cart">0</b></a>
+    </nav>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript>This interactive cookbook uses JavaScript. Enable it to see recipes and save cooking progress.</noscript>
   </main>
+  <footer class="wrap"><p id="storage">Favorites, groceries and cooking progress stay in this browser.</p><a href="#recipes">Recipe index ↑</a></footer>
+  <dialog id="cook" aria-labelledby="cook-title"></dialog>
+  <div role="status" id="status" aria-live="polite"></div>
 </body>
 </html>
