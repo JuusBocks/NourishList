@@ -115,14 +115,16 @@ const NourishShopping = (() => {
       help:'Open the assistant, sign in if needed, and paste the question yourself.'
     };
     if(store?.aisles===appLinks.walmart[0]) return {
-      name:'Walmart Sparky',url:'https://www.walmart.com/cp/sparky/5291783',
-      help:'On your phone, open Sparky in the Walmart app after signing in. If it cannot confirm an aisle, try Walmart Store Maps.'
+      name:'Walmart Store Maps',url:appLinks.walmart[0],listOnly:true,
+      help:'In the Walmart app, select this same branch and look up each item in Store Maps.'
     };
     return null;
   }
   function aisleQuestion(items,store) {
     const list=remaining(items).map(row=>row.amount.trim()).filter(Boolean).join('\n');
-    if(!list || !aisleAssistant(store))return {list:'',prompt:''};
+    const provider=aisleAssistant(store);
+    if(!list || !provider)return {list:'',prompt:''};
+    if(provider.listOnly)return {list,prompt:''};
     const branch=[store.name,store.address].filter(Boolean).join(', ');
     return {list,prompt:[
       'At '+branch+', which aisle or store section has each item below?',

@@ -70,7 +70,8 @@ test('assistant draft includes selected branch and unchecked ingredients only',(
   assert.match(draft.prompt,/Do not add anything/);
   assert.equal(draft.list,'1 gallon whole milk');
   assert.doesNotMatch(draft.prompt,/lime|water/i);
-  assert.equal(S.aisleAssistant(walmart).name,'Walmart Sparky');
+  assert.equal(S.aisleAssistant(walmart).name,'Walmart Store Maps');
+  assert.deepEqual(S.aisleQuestion(rows,walmart),{list:'1 gallon whole milk',prompt:''});
   assert.equal(S.aisleAssistant(publix),null);
   assert.equal(S.aisleQuestion([],kroger).prompt,'');
 });

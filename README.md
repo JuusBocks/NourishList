@@ -70,7 +70,8 @@ Optional browser tests: with Python Playwright and Google Chrome installed, run 
 
 The original curry bookmarks [#ingredients](https://juusbocks.github.io/NourishList/#ingredients) and [#preparation](https://juusbocks.github.io/NourishList/#preparation) still open the corresponding sections.
 
-For Kroger and Walmart branches, **Plan a store trip → Ask for aisles** lets you
-copy an aisle question or just the unchecked grocery list. Open Kroger's web
-assistant or find Sparky in the signed-in Walmart app and paste it yourself.
-NourishList does not send the question, fetch answers, or change your cart.
+For Kroger branches, **Plan a store trip → Ask for aisles** lets you copy an
+aisle question or just the unchecked grocery list. Open Kroger's web assistant
+and paste it yourself. For Walmart, copy the list and use Store Maps in the
+Walmart app instead. NourishList does not send questions, fetch answers, or
+change your cart.

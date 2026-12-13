@@ -45,7 +45,7 @@ const shoppingPanel = (() => {
       external('https://apps.apple.com/us/app/kroger/id403901186','Kroger app for iPhone')+
       external('https://play.google.com/store/apps/details?id=com.kroger.mobile','Kroger app for Android')+
       external(S.KROGER_GUIDE,'Kroger Store Mode guide') :
-      (store.aisles ? external(store.aisles,store.aisleLabel) : '');
+      (store.aisles && !(mode==='route'&&S.aisleAssistant(store)?.listOnly&&S.remaining(hooks.items()).length) ? external(store.aisles,store.aisleLabel) : '');
     return '<p class="shop-address">'+escape(store.address || store.name)+'</p><div class="shop-links">'+
       external(S.directionsURL(store.name+' '+(store.address || zip)), 'Directions')+
       (store.site ? external(store.site,'Official store page') : '')+
@@ -55,7 +55,13 @@ const shoppingPanel = (() => {
   }
   function assistant() {
     const provider=S.aisleAssistant(store), draft=S.aisleQuestion(hooks.items(),store);
-    if(!provider||!draft.prompt)return '';
+    if(!provider||!draft.list)return '';
+    if(provider.listOnly) return '<section class="delivery aisle-question" aria-labelledby="aisle-question-title">'+
+      '<h3 id="aisle-question-title">Find items at Walmart</h3><p class="shop-note">'+escape(provider.help)+'</p>'+
+      '<label for="shop-aisle-question">Unchecked groceries</label><textarea id="shop-aisle-question" rows="5" readonly>'+escape(draft.list)+'</textarea>'+
+      '<div class="shop-links"><button type="button" class="primary" data-shop="copy-aisle-list">Copy grocery list</button>'+
+      '<a href="'+escape(provider.url)+'" target="_blank" rel="noopener noreferrer">Walmart Store Maps guide ↗</a></div>'+
+      '<p id="aisle-copy-status" role="status" class="shop-note"></p></section>';
     return '<section class="delivery aisle-question" aria-labelledby="aisle-question-title">'+
       '<h3 id="aisle-question-title">Ask for aisles</h3>'+
       '<p class="shop-note">Copy a question for this branch and paste it into the store’s assistant. Only unchecked groceries are included. Nothing is sent automatically.</p>'+
@@ -64,7 +70,7 @@ const shoppingPanel = (() => {
       '<div class="shop-links"><button type="button" class="primary" data-shop="copy-aisle-question">Copy aisle question</button>'+
       '<button type="button" class="soft" data-shop="copy-aisle-list">Copy grocery list only</button>'+
       '<a href="'+escape(provider.url)+'" target="_blank" rel="noopener noreferrer">'+
-      (provider.name==='Walmart Sparky'?'How to open Walmart Sparky':'Open Kroger Shopping Assistant')+' ↗</a></div>'+
+      'Open Kroger Shopping Assistant ↗</a></div>'+
       '<p class="shop-note">'+escape(provider.help)+' Verify any answer before relying on it.</p>'+
       '<p id="aisle-copy-status" role="status" class="shop-note"></p></section>';
   }
@@ -224,7 +230,7 @@ const shoppingPanel = (() => {
         field.value=value;
         field.focus();field.select();field.setSelectionRange(0,field.value.length);
         status.textContent='Copy the selected text, then paste it into the assistant.';
-        field.addEventListener('blur',()=>{field.value=draft.prompt;},{once:true});
+        field.addEventListener('blur',()=>{field.value=draft.prompt||draft.list;},{once:true});
       }
       return;
     }
