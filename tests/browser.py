@@ -39,6 +39,9 @@ def check(browser, url, width, height):
 
     page.goto(url)
     expect(page.locator('.card')).to_have_count(3)
+    expect(page.locator('.brand')).to_have_text('NourishList')
+    expect(page).to_have_title('Recipes · NourishList')
+    expect(page.locator('.intro-note')).to_contain_text('made in my kitchen')
     snap('cookbook-mobile' if mobile else 'cookbook-desktop')
     page.get_by_role('searchbox').fill('spinach')
     expect(page.locator('.card')).to_have_count(1)
@@ -74,6 +77,17 @@ def check(browser, url, width, height):
     click('[data-action=next]')
     click('[data-action=next]')
     expect(page.get_by_role('dialog')).not_to_be_visible()
+    expect(page.locator('.recipe-video')).to_have_count(0)
+    # Inject metadata in this temporary browser only; no sample video is shipped.
+    page.evaluate("""() => {
+      recipe.video = {src:'media/my-take.mp4', caption:'I made this'};
+      route();
+    }""")
+    expect(page.locator('.recipe-video h2')).to_have_text('From my kitchen')
+    expect(page.locator('.recipe-video video')).to_have_attribute('preload','none')
+    expect(page.locator('.recipe-video source')).to_have_attribute('src','media/my-take.mp4')
+    page.evaluate("() => { delete recipe.video; route(); }")
+    expect(page.locator('.recipe-video')).to_have_count(0)
     click('#nav-groceries')
     expect(page.locator('.grocery')).to_contain_text('3 salmon fillets')
     click('[data-check=shop0]')

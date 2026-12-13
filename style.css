@@ -81,6 +81,9 @@ footer {border-top:1px solid var(--rule); margin-top:clamp(3rem,6vw,6rem); paddi
 .crumb .heart {border:1px solid var(--rule); box-shadow:none}
 .hero {display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:clamp(2rem,5vw,5rem); padding-bottom:2.8rem}
 .hero img {border-radius:1.15rem; width:100%; aspect-ratio:4/3; object-fit:cover}
+.intro-note {color:var(--muted); margin:.65rem 0 0; max-width:36ch}
+.recipe-video {padding-top:2rem; max-width:44rem}
+.recipe-video video {display:block; width:100%; border-radius:1rem; background:var(--wash)}
 .serving-photo {margin:0; min-width:0}
 .serving-photo figcaption {margin-top:.45rem; color:var(--muted); font-size:.78rem; overflow-wrap:anywhere}
 .hero h1 {font-size:clamp(3rem,5.4vw,5.1rem)}
@@ -188,7 +191,7 @@ dialog progress {display:block; margin-top:1rem}
   :root {--paper:white; --ink:black; --green:black; --accent:black}
   body {font-size:10pt}
   .wrap {width:100%}
-  .top,.cover,.serving-photo,.crumb,.quick,footer,.search,.toolbar,button,.actions,.progress,.tip svg,.brand,.intro .eyebrow,dialog,#status {display:none!important}
+  .top,.cover,.serving-photo,.recipe-video,.crumb,.quick,footer,.search,.toolbar,button,.actions,.progress,.tip svg,.brand,.intro .eyebrow,dialog,#status {display:none!important}
   .hero,.recipe {display:block; padding:0}
   .controls {margin:1rem 0; padding:.2rem}
   .stepper output {text-align:left}

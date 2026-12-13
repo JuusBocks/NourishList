@@ -18,6 +18,7 @@ document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.da
 
 // Recipe text is local data. Queries and saved browser values never become markup.
 const byId = id => recipes.find(r => r.id === id);
+// Retain the original storage namespace so saved progress survives the rename.
 const key = 'dinner-edit:v1:';
 const session = new Map();
 function load(id, fallback) {
@@ -73,8 +74,9 @@ let query = '', filter = 'All', view = 'recipes', recipe;
 function index() {
   const favorites = view === 'favorites';
   const tags = ['All', '30 min or less', ...new Set(recipes.map(r => r.tag))];
-  main.innerHTML = `<div class="intro"><div><p class="eyebrow">Weeknight cookbook</p>
-    <h1>${favorites ? 'Your <i>favorites.</i>' : 'What’s for <i>dinner?</i>'}</h1></div>
+  main.innerHTML = `<div class="intro"><div><p class="eyebrow">My personal cookbook</p>
+    <h1>${favorites ? 'Your <i>favorites.</i>' : 'What’s for <i>dinner?</i>'}</h1>
+    ${favorites ? '' : '<p class="intro-note">Recipes I’ve made in my kitchen and want to make again.</p>'}</div>
     <label class="search">${icon('search')}<input type="search" aria-label="Search recipes or ingredients" placeholder="Search recipes or ingredients"></label></div>
     <div class="toolbar"><div class="chips" aria-label="Filter recipes">${tags.map(t => `<button class="pill" data-filter="${t}" aria-pressed="${filter === t}">${t}</button>`).join('')}</div>
     <span class="small" id="count" role="status"></span></div>
@@ -113,6 +115,25 @@ function ingredientGroups(r) {
   return [...groups].map(([group,rows]) => `<fieldset><legend>${group}</legend>${rows.join('')}</fieldset>`).join('');
 }
 const back = '<a class="back" href="#recipes">' + icon('back') + ' All recipes</a>';
+function photoCredit(p) {
+  if (!p) return '';
+  if (p.original) return `<figcaption>From my kitchen${p.caption ? ' · '+p.caption : ''}</figcaption>`;
+  return `<figcaption>Serving photo: ${p.caption} · <a href="${p.source}">${p.by}</a> ·
+    <a href="${p.terms}">${p.license}</a> · Resized and cropped for display</figcaption>`;
+}
+function recipeVideo(r) {
+  const v = r.video;
+  if (!v?.src) return '';
+  return `<section class="recipe-video" aria-labelledby="video-title">
+    <h2 id="video-title">From my kitchen</h2>
+    <video controls playsinline preload="none" aria-label="Cooking video for ${r.title}"${v.poster ? ` poster="${v.poster}"` : ''}>
+      <source src="${v.src}" type="${v.type || 'video/mp4'}">
+      ${v.captions ? `<track src="${v.captions}" kind="captions" srclang="en" label="English">` : ''}
+      Your browser does not support this video. <a href="${v.src}">Open the video file</a>.
+    </video>
+    ${v.caption ? `<p>${v.caption}</p>` : ''}
+  </section>`;
+}
 function reader(r) {
   main.innerHTML = `<div class="line crumb">${back}${heart(r)}</div>
     <article><div class="hero"><div><div class="label eyebrow">${r.tag} · ${r.time} min · ${r.equipment}</div>
@@ -120,12 +141,12 @@ function reader(r) {
     <div class="quick"><a href="#recipe/${r.id}/ingredients">Ingredients</a><a href="#recipe/${r.id}/steps">Preparation</a>
     <button class="link" data-action="print">Print</button></div></div>
     <figure class="serving-photo"><img width="600" height="430" src="${r.image}" alt="${r.alt}">
-    ${r.photo ? `<figcaption>Serving photo: ${r.photo.caption} · <a href="${r.photo.source}">${r.photo.by}</a> ·
-    <a href="${r.photo.terms}">${r.photo.license}</a> · Resized and cropped for display</figcaption>` : ''}</figure></div>
+    ${photoCredit(r.photo)}</figure></div>
     <div class="line controls"><div class="stepper"><button aria-label="Fewer servings" data-action="less">−</button>
     <output aria-live="polite"></output><button aria-label="More servings" data-action="more">+</button></div>
     <div class="actions"><button class="soft" data-action="basket"></button>
     <button class="primary" data-action="cook">${icon('play')} Cook mode</button></div></div>
+    ${recipeVideo(r)}
     <div class="recipe"><section aria-labelledby="ingredients"><h2 id="ingredients" tabindex="-1">Ingredients</h2>
     <div class="progress"><span class="small" id="prep-progress"></span><button class="link small" data-action="reset">Reset progress</button></div>
     <progress id="prep-bar" aria-label="Ingredients ready"></progress><div id="ingredients-list"></div></section>
@@ -293,7 +314,7 @@ function route() {
     else tab.removeAttribute('aria-current');
   }
   setCart();
-  document.title = (recipe?.title || {recipes:'Recipes',favorites:'Favorites',groceries:'Grocery list'}[view]) + ' · The Dinner Edit';
+  document.title = (recipe?.title || {recipes:'Recipes',favorites:'Favorites',groceries:'Grocery list'}[view]) + ' · NourishList';
   if (recipe) reader(recipe);
   else if (view === 'groceries') groceries();
   else { query=''; filter='All'; index(); }
