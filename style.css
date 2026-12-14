@@ -244,3 +244,7 @@ dialog progress {display:block; margin-top:1rem}
   .shop-actions .actions button {flex:1 1 auto}
 }
 @media print {.shop-actions {display:none!important}}
+
+.inspiration {margin-top:clamp(2.5rem,5vw,4rem); border-top:1px solid var(--rule); padding-top:1.75rem}
+.inspiration article {margin-top:1rem; background:var(--wash); border-radius:1rem; max-width:42rem; padding:clamp(1rem,3vw,1.6rem)}
+.inspiration article p {margin:.65rem 0 1rem}

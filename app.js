@@ -84,7 +84,20 @@ function index() {
     <label class="search">${icon('search')}<input type="search" aria-label="Search recipes or ingredients" placeholder="Search recipes or ingredients"></label></div>
     <div class="toolbar"><div class="chips" aria-label="Filter recipes">${tags.map(t => `<button class="pill" data-filter="${t}" aria-pressed="${filter === t}">${t}</button>`).join('')}</div>
     <span class="small" id="count" role="status"></span></div>
-    <ul class="cards"></ul><section class="empty" hidden></section>`;
+    <ul class="cards"></ul><section class="empty" hidden></section>
+    ${favorites ? '' : `<section id="to-try" class="inspiration" aria-labelledby="to-try-title">
+      <p class="eyebrow">Recipe inspiration</p>
+      <h2 id="to-try-title">Recipes from socials</h2>
+      <article>
+        <p class="label">Instagram · To try</p>
+        <h3>Giant Bang-Bang Summer Roll</h3>
+        <p>Crispy tofu and crunchy vegetables in one oversized roll, with bang-bang sauce for dipping. By Ma’ayan Moss (@itsvegansis).</p>
+        <div class="actions">
+          <a class="button primary" href="https://www.instagram.com/reel/DgX7y1TBggZ/">Watch the reel</a>
+          <a class="button" href="https://www.provecho.co/platform/recipe/e3BlhY4w6LLxLv1zYfRX">Full recipe (subscription)</a>
+        </div>
+      </article>
+    </section>`}`;
   const search = $('.search input');
   search.value = query;
   search.oninput = () => { query = search.value; results(); };
