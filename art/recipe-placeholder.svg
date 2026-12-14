@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="430" viewBox="0 0 600 430">
+  <rect width="600" height="430" fill="#eee7d8"/>
+  <rect x="34" y="34" width="532" height="362" rx="18" fill="none" stroke="#b3a38d" stroke-width="2" stroke-dasharray="7 8"/>
+  <circle cx="300" cy="174" r="49" fill="#e2d6c2"/>
+  <path d="M276 155h48v35h-48z m0 30 14-13 9 8 9-10 16 15" fill="none" stroke="#776b58" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="310" cy="166" r="3" fill="#776b58"/>
+  <text x="300" y="270" text-anchor="middle" fill="#504637" font-family="Georgia,serif" font-size="27">Lorem ipsum</text>
+</svg>

@@ -17,7 +17,11 @@ const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" st
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
 
 // Recipe text is local data. Queries and saved browser values never become markup.
-const byId = id => recipes.find(r => r.id === id);
+const oldRecipeIds = new Map([
+  ['garlic-chicken-pasta', 'recipe-placeholder-1'],
+  ['honey-garlic-salmon', 'recipe-placeholder-2'],
+]);
+const byId = id => recipes.find(r => r.id === (oldRecipeIds.get(id) ?? id));
 // Retain the original storage namespace so saved progress survives the rename.
 const key = 'dinner-edit:v1:';
 const session = new Map();
@@ -38,7 +42,7 @@ function servings(r) {
   return Number.isInteger(n) && n >= 1 && n <= 12 ? n : r.servings;
 }
 const favorite = r => has(r, 'favorite');
-const basket = () => recipes.filter(r => has(r, 'basket'));
+const basket = () => recipes.filter(r => !r.placeholder && has(r, 'basket'));
 function setCart() { $('#cart').textContent = basket().length; }
 let toastTimer;
 function announce(message) {
@@ -67,8 +71,8 @@ function heart(r) {
 function card(r) {
   return `<li class="card"><a href="#recipe/${r.id}">
     <div class="cover"><img width="600" height="430" alt="${r.alt}" src="${r.image}"></div>
-    <div class="line"><span class="label">${r.tag}</span><span class="facts">${icon('clock')} ${r.time} min</span></div>
-    <h2>${r.title}</h2><p>${r.summary}</p><span class="read">View recipe ${icon('arrow')}</span></a>${heart(r)}</li>`;
+    <div class="line"><span class="label">${r.tag}</span>${r.placeholder ? '' : `<span class="facts">${icon('clock')} ${r.time} min</span>`}</div>
+    <h2>${r.title}</h2><p>${r.summary}</p><span class="read">${r.placeholder ? 'View placeholder' : 'View recipe'} ${icon('arrow')}</span></a>${r.placeholder ? '' : heart(r)}</li>`;
 }
 let query = '', filter = 'All', view = 'recipes', recipe;
 function index() {
@@ -88,12 +92,15 @@ function index() {
 }
 function results() {
   const matches = recipes.filter(r => {
-    if (view === 'favorites' && !favorite(r)) return false;
-    if (filter === '30 min or less' ? r.time > 30 : filter !== 'All' && r.tag !== filter) return false;
+    if (view === 'favorites' && (r.placeholder || !favorite(r))) return false;
+    if (filter === '30 min or less' ? r.placeholder || r.time > 30 : filter !== 'All' && r.tag !== filter) return false;
     const words = [r.title, r.summary, r.equipment, r.tag, ...r.ingredients.map(row => row[2])].join(' ').toLowerCase();
     return query.trim().toLowerCase().split(/\s+/).every(term => words.includes(term));
   });
-  $('#count').textContent = matches.length + ' ' + plural(matches.length, 'recipe');
+  const placeholders = matches.filter(r => r.placeholder).length;
+  const published = matches.length - placeholders;
+  $('#count').textContent = published + ' ' + plural(published, 'recipe')
+    + (placeholders ? ' · ' + placeholders + ' ' + plural(placeholders, 'placeholder') : '');
   $('.cards').innerHTML = matches.map(card).join('');
   $('.empty').hidden = matches.length > 0;
   const emptyFavorites = view === 'favorites' && !recipes.some(favorite);
@@ -135,6 +142,13 @@ function recipeVideo(r) {
   </section>`;
 }
 function reader(r) {
+  if (r.placeholder) {
+    main.innerHTML = `<div class="line crumb">${back}</div>
+      <article><div class="hero"><div><p class="label eyebrow">${r.tag}</p>
+      <h1>${r.title}</h1><p class="summary">${r.summary}</p><p>${r.detail}</p></div>
+      <figure class="serving-photo"><img width="600" height="430" src="${r.image}" alt="${r.alt}"></figure></div></article>`;
+    return;
+  }
   main.innerHTML = `<div class="line crumb">${back}${heart(r)}</div>
     <article><div class="hero"><div><div class="label eyebrow">${r.tag} · ${r.time} min · ${r.equipment}</div>
     <h1>${r.title}</h1><p class="summary">${r.summary}</p>

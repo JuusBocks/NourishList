@@ -2,13 +2,13 @@
 
 My personal collection of meals I’ve made at home, hosted on [GitHub Pages](https://juusbocks.github.io/NourishList/). Pick a recipe, change the servings and check off what you need. Each recipe starts at two servings.
 
-[![Recipe index with tofu curry, chicken pasta and glazed salmon](docs/screenshots/cookbook-desktop.jpg)](https://juusbocks.github.io/NourishList/)
+[![Recipe index with tofu curry and two placeholders](docs/screenshots/cookbook-desktop.jpg)](https://juusbocks.github.io/NourishList/)
 
 | Dinner | Time | Start here |
 | --- | --- | --- |
 | [Crispy tofu coconut curry](https://juusbocks.github.io/NourishList/#recipe/tofu-coconut-curry) | 40 min | Press the tofu while the rice cooks. |
-| [Creamy garlic chicken pasta](https://juusbocks.github.io/NourishList/#recipe/garlic-chicken-pasta) | 25 min | Reserve a mug of pasta water before draining. |
-| [Honey garlic salmon](https://juusbocks.github.io/NourishList/#recipe/honey-garlic-salmon) | 35 min | Roast the potatoes first. |
+
+The other two cards are placeholders for future recipes and do not add items to grocery lists.
 
 ## From grocery store to dinner table
 
@@ -39,7 +39,7 @@ Serving photos show comparable dishes, not tests of these exact recipes. The pub
 
 ## Add a recipe
 
-Duplicate an entry in [recipes.js](recipes.js). Give it a unique, stable lowercase ID, set the base servings and time in minutes, and add a local image and descriptive alt text. Use a photo or illustration you have permission to publish.
+In [recipes.js](recipes.js), remove a placeholder and duplicate the curry entry as a template. Give it a unique, stable lowercase ID, set the base servings and time in minutes, and add a local image and descriptive alt text. Use a photo or illustration you have permission to publish.
 
 - Each ingredient is an array of quantity, unit, name and group. Use a number for a scalable amount and null for a seasoning added to taste. The display rounds to eighths.
 - Each step has a title and instructions. Optional timer keys are zero-based step indexes; values are minutes until the first check.
